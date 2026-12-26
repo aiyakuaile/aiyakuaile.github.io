@@ -1,0 +1,481 @@
+/* 极简TV远程配置 v3 —— 沿用旧 tv-setting 的蓝色系，排版更清爽 */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background-color: #eef4fb;
+    color: #2c3e50;
+    line-height: 1.6;
+    padding: 24px 16px 40px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 28px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 15px rgba(36, 105, 174, 0.15);
+    border-top: 4px solid #3498db;
+}
+
+/* ---------- 页头 ---------- */
+.page-header {
+    margin-bottom: 24px;
+}
+
+h1 {
+    text-align: center;
+    color: #2469ae;
+    font-size: 28px;
+}
+
+.version-badge {
+    display: inline-block;
+    vertical-align: middle;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background-color: #3498db;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.page-subtitle {
+    text-align: center;
+    color: #5d7b9d;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.form-header {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* ---------- 按钮 ---------- */
+button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    box-shadow: 0 2px 5px rgba(36, 105, 174, 0.2);
+}
+
+button:hover {
+    background-color: #2469ae;
+    box-shadow: 0 4px 8px rgba(36, 105, 174, 0.3);
+    transform: translateY(-1px);
+}
+
+.init-btn {
+    padding: 9px 16px;
+    font-size: 14px;
+}
+
+.ghost-btn {
+    padding: 9px 16px;
+    font-size: 14px;
+    background-color: #fff;
+    color: #2469ae;
+    border: 1px solid #bbd8f3;
+    box-shadow: none;
+}
+
+.ghost-btn:hover {
+    background-color: #f5f9ff;
+    box-shadow: none;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 26px;
+}
+
+.form-actions button {
+    min-width: 190px;
+}
+
+#downloadBtn {
+    background-color: #2980b9;
+}
+
+#copyJsonBtn {
+    background-color: #1abc9c;
+}
+
+#copyJsonBtn:hover {
+    background-color: #16a085;
+}
+
+/* ---------- 分组与字段 ---------- */
+.form-section {
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-size: 18px;
+    color: #2469ae;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 2px solid #e8f4fc;
+}
+
+.section-description {
+    font-size: 14px;
+    color: #5d7b9d;
+    margin-bottom: 14px;
+}
+
+.form-field {
+    margin-bottom: 16px;
+    padding: 15px;
+    border-radius: 8px;
+    background-color: #f5f9ff;
+    border-left: 3px solid #3498db;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: #2469ae;
+}
+
+.form-field .description {
+    font-size: 14px;
+    color: #5d7b9d;
+    margin-bottom: 12px;
+}
+
+/* ---------- 分段单选 ---------- */
+.segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background-color: #e8f4fc;
+    border-radius: 8px;
+}
+
+.segmented-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.segmented-option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+}
+
+.segmented-option span {
+    display: inline-block;
+    padding: 7px 20px;
+    border-radius: 6px;
+    font-size: 15px;
+    color: #5d7b9d;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.segmented-option:hover span {
+    color: #2469ae;
+}
+
+.segmented-option input:checked + span {
+    background-color: #3498db;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 5px rgba(36, 105, 174, 0.3);
+}
+
+.segmented-option input:focus-visible + span {
+    outline: 2px solid #2469ae;
+    outline-offset: 2px;
+}
+
+.option-description {
+    font-size: 14px;
+    color: #5d7b9d;
+    margin-top: 10px;
+}
+
+/* ---------- 可排序订阅列表 ---------- */
+.sortable-items-list {
+    list-style: none;
+    margin-bottom: 12px;
+}
+
+.sortable-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background-color: white;
+    border: 1px solid #bbd8f3;
+    border-radius: 6px;
+    transition: border-color 0.2s, opacity 0.2s;
+}
+
+.sortable-item.dragging {
+    opacity: 0.5;
+    border: 1px dashed #3498db;
+    background-color: #f5f9ff;
+}
+
+.drag-handle {
+    color: #9db8d2;
+    cursor: grab;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 2px;
+    user-select: none;
+    touch-action: none;
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+.sortable-item-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #bbd8f3;
+    border-radius: 4px;
+    font-size: 15px;
+    color: #2c3e50;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sortable-item-input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.sortable-item-input.invalid {
+    border-color: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+}
+
+.row-btn {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+    background-color: transparent;
+    color: #5d7b9d;
+    border: 1px solid #d6e7f7;
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.row-btn:hover {
+    background-color: #e8f4fc;
+    color: #2469ae;
+    box-shadow: none;
+    transform: none;
+}
+
+.delete-item-btn {
+    color: #ff4d4d;
+    font-size: 19px;
+}
+
+.delete-item-btn:hover {
+    background-color: #fdecea;
+    color: #e74c3c;
+}
+
+.add-item-btn {
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+/* ---------- 输出预览 ---------- */
+.preview-section {
+    margin-top: 6px;
+    padding: 15px;
+    border-radius: 8px;
+    background-color: #fbfdff;
+    border: 1px solid #e8f4fc;
+}
+
+.preview-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.preview-head h2 {
+    font-size: 16px;
+    color: #2469ae;
+}
+
+.preview-note {
+    font-size: 12px;
+    color: #8aa5c0;
+}
+
+.json-preview {
+    font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #2c3e50;
+    background-color: #f5f9ff;
+    border-radius: 6px;
+    padding: 14px;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+/* ---------- 提示 ---------- */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    max-width: min(420px, calc(100vw - 40px));
+    padding: 12px 20px;
+    border-radius: 6px;
+    background-color: #2980b9;
+    color: white;
+    font-size: 14px;
+    z-index: 2000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.toast-error {
+    background-color: #e74c3c;
+}
+
+.toast-visible {
+    opacity: 1;
+}
+
+/* ---------- 粘贴导入弹窗 ---------- */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(28, 52, 84, 0.45);
+}
+
+.modal[hidden] {
+    display: none;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 560px;
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.modal-card h2 {
+    font-size: 18px;
+    color: #2469ae;
+    margin-bottom: 8px;
+}
+
+.modal-desc {
+    font-size: 14px;
+    color: #5d7b9d;
+    margin-bottom: 14px;
+}
+
+.modal-card textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bbd8f3;
+    border-radius: 6px;
+    font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    resize: vertical;
+}
+
+.modal-card textarea:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 560px) {
+    body {
+        padding: 12px 8px 28px;
+    }
+
+    .container {
+        padding: 18px 14px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .form-actions button {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .segmented {
+        display: flex;
+    }
+
+    .segmented-option {
+        flex: 1;
+        text-align: center;
+    }
+
+    .segmented-option span {
+        display: block;
+        padding: 7px 6px;
+    }
+}
+
+/* 主题色色卡圆点（单选标签内） */
+.color-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: -1px;
+}

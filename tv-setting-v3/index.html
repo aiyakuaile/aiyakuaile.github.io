@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极简TV远程配置 v3</title>
+    <style>
+/* 极简TV远程配置 v3 —— 沿用旧 tv-setting 的蓝色系，排版更清爽 */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background-color: #eef4fb;
+    color: #2c3e50;
+    line-height: 1.6;
+    padding: 24px 16px 40px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 28px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 15px rgba(36, 105, 174, 0.15);
+    border-top: 4px solid #3498db;
+}
+
+/* ---------- 页头 ---------- */
+.page-header {
+    margin-bottom: 24px;
+}
+
+h1 {
+    text-align: center;
+    color: #2469ae;
+    font-size: 28px;
+}
+
+.version-badge {
+    display: inline-block;
+    vertical-align: middle;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background-color: #3498db;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.page-subtitle {
+    text-align: center;
+    color: #5d7b9d;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.form-header {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* ---------- 按钮 ---------- */
+button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    box-shadow: 0 2px 5px rgba(36, 105, 174, 0.2);
+}
+
+button:hover {
+    background-color: #2469ae;
+    box-shadow: 0 4px 8px rgba(36, 105, 174, 0.3);
+    transform: translateY(-1px);
+}
+
+.init-btn {
+    padding: 9px 16px;
+    font-size: 14px;
+}
+
+.ghost-btn {
+    padding: 9px 16px;
+    font-size: 14px;
+    background-color: #fff;
+    color: #2469ae;
+    border: 1px solid #bbd8f3;
+    box-shadow: none;
+}
+
+.ghost-btn:hover {
+    background-color: #f5f9ff;
+    box-shadow: none;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 26px;
+}
+
+.form-actions button {
+    min-width: 190px;
+}
+
+#downloadBtn {
+    background-color: #2980b9;
+}
+
+#copyJsonBtn {
+    background-color: #1abc9c;
+}
+
+#copyJsonBtn:hover {
+    background-color: #16a085;
+}
+
+/* ---------- 分组与字段 ---------- */
+.form-section {
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-size: 18px;
+    color: #2469ae;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 2px solid #e8f4fc;
+}
+
+.section-description {
+    font-size: 14px;
+    color: #5d7b9d;
+    margin-bottom: 14px;
+}
+
+.form-field {
+    margin-bottom: 16px;
+    padding: 15px;
+    border-radius: 8px;
+    background-color: #f5f9ff;
+    border-left: 3px solid #3498db;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: #2469ae;
+}
+
+.form-field .description {
+    font-size: 14px;
+    color: #5d7b9d;
+    margin-bottom: 12px;
+}
+
+/* ---------- 分段单选 ---------- */
+.segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    background-color: #e8f4fc;
+    border-radius: 8px;
+}
+
+.segmented-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.segmented-option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+}
+
+.segmented-option span {
+    display: inline-block;
+    padding: 7px 20px;
+    border-radius: 6px;
+    font-size: 15px;
+    color: #5d7b9d;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.segmented-option:hover span {
+    color: #2469ae;
+}
+
+.segmented-option input:checked + span {
+    background-color: #3498db;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 5px rgba(36, 105, 174, 0.3);
+}
+
+.segmented-option input:focus-visible + span {
+    outline: 2px solid #2469ae;
+    outline-offset: 2px;
+}
+
+.option-description {
+    font-size: 14px;
+    color: #5d7b9d;
+    margin-top: 10px;
+}
+
+/* ---------- 可排序订阅列表 ---------- */
+.sortable-items-list {
+    list-style: none;
+    margin-bottom: 12px;
+}
+
+.sortable-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background-color: white;
+    border: 1px solid #bbd8f3;
+    border-radius: 6px;
+    transition: border-color 0.2s, opacity 0.2s;
+}
+
+.sortable-item.dragging {
+    opacity: 0.5;
+    border: 1px dashed #3498db;
+    background-color: #f5f9ff;
+}
+
+.drag-handle {
+    color: #9db8d2;
+    cursor: grab;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 2px;
+    user-select: none;
+    touch-action: none;
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+.sortable-item-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #bbd8f3;
+    border-radius: 4px;
+    font-size: 15px;
+    color: #2c3e50;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sortable-item-input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.sortable-item-input.invalid {
+    border-color: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
+}
+
+.row-btn {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+    background-color: transparent;
+    color: #5d7b9d;
+    border: 1px solid #d6e7f7;
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.row-btn:hover {
+    background-color: #e8f4fc;
+    color: #2469ae;
+    box-shadow: none;
+    transform: none;
+}
+
+.delete-item-btn {
+    color: #ff4d4d;
+    font-size: 19px;
+}
+
+.delete-item-btn:hover {
+    background-color: #fdecea;
+    color: #e74c3c;
+}
+
+.add-item-btn {
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+/* ---------- 输出预览 ---------- */
+.preview-section {
+    margin-top: 6px;
+    padding: 15px;
+    border-radius: 8px;
+    background-color: #fbfdff;
+    border: 1px solid #e8f4fc;
+}
+
+.preview-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.preview-head h2 {
+    font-size: 16px;
+    color: #2469ae;
+}
+
+.preview-note {
+    font-size: 12px;
+    color: #8aa5c0;
+}
+
+.json-preview {
+    font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #2c3e50;
+    background-color: #f5f9ff;
+    border-radius: 6px;
+    padding: 14px;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+/* ---------- 提示 ---------- */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    max-width: min(420px, calc(100vw - 40px));
+    padding: 12px 20px;
+    border-radius: 6px;
+    background-color: #2980b9;
+    color: white;
+    font-size: 14px;
+    z-index: 2000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.toast-error {
+    background-color: #e74c3c;
+}
+
+.toast-visible {
+    opacity: 1;
+}
+
+/* ---------- 粘贴导入弹窗 ---------- */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(28, 52, 84, 0.45);
+}
+
+.modal[hidden] {
+    display: none;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 560px;
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.modal-card h2 {
+    font-size: 18px;
+    color: #2469ae;
+    margin-bottom: 8px;
+}
+
+.modal-desc {
+    font-size: 14px;
+    color: #5d7b9d;
+    margin-bottom: 14px;
+}
+
+.modal-card textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bbd8f3;
+    border-radius: 6px;
+    font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    resize: vertical;
+}
+
+.modal-card textarea:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 560px) {
+    body {
+        padding: 12px 8px 28px;
+    }
+
+    .container {
+        padding: 18px 14px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .form-actions button {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .segmented {
+        display: flex;
+    }
+
+    .segmented-option {
+        flex: 1;
+        text-align: center;
+    }
+
+    .segmented-option span {
+        display: block;
+        padding: 7px 6px;
+    }
+}
+
+/* 主题色色卡圆点（单选标签内） */
+.color-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: -1px;
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>极简TV远程配置 <span class="version-badge">v3</span></h1>
+            <div class="form-header">
+                <button type="button" id="initFromClipboardBtn" class="init-btn">从剪贴板导入</button>
+                <button type="button" id="resetBtn" class="ghost-btn">清空重置</button>
+            </div>
+        </header>
+
+        <form id="dataForm" novalidate>
+            <div id="formFields">
+                <!-- 表单分组与字段将通过 JavaScript 动态生成（FormBuilder） -->
+            </div>
+
+            <section class="preview-section" aria-label="输出预览">
+                <div class="preview-head">
+                    <h2>输出预览</h2>
+                </div>
+                <pre id="jsonPreview" class="json-preview"></pre>
+            </section>
+
+            <div class="form-actions">
+                <button type="button" id="downloadBtn">下载 form_data.json</button>
+                <button type="button" id="copyJsonBtn">复制 JSON</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 剪贴板读取失败（无权限 / 非安全上下文）时的粘贴导入兜底 -->
+    <div id="pasteModal" class="modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+            <h2 id="pasteModalTitle">粘贴导入</h2>
+            <p class="modal-desc">粘贴 v3 配置 JSON</p>
+            <textarea id="pasteTextarea" rows="10" placeholder='{"version": 3, "dtaId": 0, "subscriptions": ["https://example.com/list.m3u"]}'></textarea>
+            <div class="modal-actions">
+                <button type="button" id="pasteCancelBtn" class="ghost-btn">取消</button>
+                <button type="button" id="pasteConfirmBtn" class="init-btn">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+/**
+ * 极简TV远程配置 v3（与 v2 独立，不兼容旧格式）
+ *
+ * 定稿范围：只配置订阅、数据代理、外观三链路。
+ *   - subscriptions:    string[] 混合订阅链接（可拖拽排序，增删行）
+ *                       出现即全量替换设备全部订阅，完全以远程清单为准
+ *                       默认自动使用排在首位的订阅源
+ *   - dataProxy:        "auto" | "off"，默认 "auto"
+ *   - themeColor:       主题色 id（7 色），默认 "red"（经典红，应用默认色）
+ *   - font:             {key, name, type}（8 种字体），默认系统字体
+ *   - fontScale:        1.0–2.0 字号，默认 1.0
+ * 顶层固定输出 version: 3 与 dtaId（毫秒时间戳，导出时刷新）。
+ * 不存在「不指定」：所有字段必有具体值并全量输出
+ * （subscriptions 可为空数组）；导入缺字段按默认值回填。
+ * 远程配置在设备上生效时，订阅 / 数据代理 / 外观在应用内锁定，
+ * 删除远程配置后才可修改。
+ * 导入 v3 配置时，未知字段会被原样保留并在导出时带回；
+ * version / dtaId 不保留（导出时重新生成）。
+ */
+
+const CONFIG_VERSION = 3;
+const KNOWN_FIELDS = [
+  "version", "dtaId", "subscriptions",
+  "dataProxy", "themeColor", "font", "fontScale",
+];
+
+/** 主题色（与应用 AppTheme.colors 一致，color 为色卡展示色）。 */
+const THEME_COLORS = [
+  { id: "red", name: "经典红", color: "#E50914" },
+  { id: "blue", name: "天空蓝", color: "#1677FF" },
+  { id: "green", name: "翡翠绿", color: "#178A4C" },
+  { id: "orange", name: "活力橙", color: "#E86A00" },
+  { id: "purple", name: "梦幻紫", color: "#7C3AED" },
+  { id: "teal", name: "清新青", color: "#0D9488" },
+  { id: "pink", name: "樱花粉", color: "#E91E63" },
+];
+
+/** 字体（与应用字体清单 font.json 一致）。 */
+const FONTS = [
+  { key: "system", name: "系统", type: "ttf" },
+  { key: "kaiti", name: "楷体", type: "ttf" },
+  { key: "wanzi", name: "丸子体", type: "ttf" },
+  { key: "saobao", name: "骚包体", type: "otf" },
+  { key: "wenyi", name: "文艺体", type: "ttf" },
+  { key: "xiaowei", name: "小薇体", type: "otf" },
+  { key: "yahei", name: "微软雅黑", type: "ttf" },
+  { key: "HYZY", name: "汉仪正圆", type: "ttf" },
+];
+
+/** 字号档位（与应用字体设置一致）。 */
+const FONT_SCALES = [1.0, 1.2, 1.4, 1.6, 1.8, 2.0];
+
+/** 项目约定默认值：字段必有具体值，不存在「不指定」。 */
+const DEFAULTS = {
+  subscriptions: [],
+  dataProxy: "auto",
+  themeColor: "red", // 应用默认色 AppTheme.colors.first
+  font: "system",
+  fontScale: 1.0,
+};
+
+/* ------------------------------------------------------------------ */
+/* 纯逻辑（无 DOM 依赖，可在 Node 下直接 require 做单元验证）            */
+/* ------------------------------------------------------------------ */
+
+/** 校验单条订阅链接：非空时必须是 http(s) URL。返回错误文案或 null。 */
+function validateSubscriptionUrl(value) {
+  const url = String(value == null ? "" : value).trim();
+  if (!url) return null; // 空行视为未填，导出时忽略
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch (e) {
+    return "订阅链接格式不正确：" + url;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return "订阅链接必须以 http:// 或 https:// 开头：" + url;
+  }
+  return null;
+}
+
+/**
+ * 由表单状态组装输出配置。所有字段全量输出，缺失/无效按默认值。
+ * @param {{subscriptions?: string[],
+ *          dataProxy?: string, themeColor?: string,
+ *          font?: string, fontScale?: string|number, preserved?: Object}} state
+ *          font 传字体 key，导出时展开为 {key, name, type} 对象。
+ * @param {number} [now] dtaId，默认当前毫秒时间戳（导出时刷新）
+ */
+function buildConfig(state, now) {
+  const config = {
+    version: CONFIG_VERSION,
+    dtaId: typeof now === "number" ? now : Date.now(),
+  };
+
+  config.subscriptions = (Array.isArray(state.subscriptions) ? state.subscriptions : [])
+    .map((item) => String(item == null ? "" : item).trim())
+    .filter((item) => item !== "");
+
+  config.dataProxy =
+    state.dataProxy === "auto" || state.dataProxy === "off" ? state.dataProxy : DEFAULTS.dataProxy;
+
+  config.themeColor = THEME_COLORS.some((c) => c.id === state.themeColor)
+    ? state.themeColor
+    : DEFAULTS.themeColor;
+
+  const font = FONTS.find((f) => f.key === state.font) || FONTS.find((f) => f.key === DEFAULTS.font);
+  config.font = { key: font.key, name: font.name, type: font.type };
+
+  const fontScale = Number(state.fontScale);
+  config.fontScale = FONT_SCALES.includes(fontScale) ? fontScale : DEFAULTS.fontScale;
+
+  // 导入时保留的未知 v3 字段原样带回，但不得覆盖已知字段。
+  if (state.preserved && typeof state.preserved === "object") {
+    Object.keys(state.preserved).forEach((key) => {
+      if (!KNOWN_FIELDS.includes(key)) config[key] = state.preserved[key];
+    });
+  }
+
+  return config;
+}
+
+/**
+ * 解析并校验导入的配置文本。只认 version: 3。
+ * @returns {{ok: true, data: Object} | {ok: false, error: string}}
+ */
+function parseConfigText(text) {
+  let data;
+  try {
+    data = JSON.parse(String(text == null ? "" : text).trim());
+  } catch (e) {
+    return { ok: false, error: "不是有效的 JSON，无法导入" };
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { ok: false, error: "配置格式不正确：顶层应为 JSON 对象" };
+  }
+  if (data.version !== CONFIG_VERSION) {
+    const found = data.version === undefined ? "未标注版本" : "version: " + JSON.stringify(data.version);
+    return { ok: false, error: "不支持的配置版本（" + found + "），本页仅支持 version: 3" };
+  }
+  if (data.subscriptions !== undefined) {
+    if (!Array.isArray(data.subscriptions) || data.subscriptions.some((item) => typeof item !== "string")) {
+      return { ok: false, error: "subscriptions 应为字符串数组" };
+    }
+    for (const item of data.subscriptions) {
+      const error = validateSubscriptionUrl(item);
+      if (error) return { ok: false, error: error };
+    }
+  }
+  if (data.dataProxy !== undefined && data.dataProxy !== "auto" && data.dataProxy !== "off") {
+    return { ok: false, error: 'dataProxy 只能是 "auto" 或 "off"' };
+  }
+  if (data.themeColor !== undefined && !THEME_COLORS.some((c) => c.id === data.themeColor)) {
+    return { ok: false, error: "themeColor 不是可选主题色" };
+  }
+  if (
+    data.font !== undefined &&
+    (!data.font || typeof data.font !== "object" || !FONTS.some((f) => f.key === data.font.key))
+  ) {
+    return { ok: false, error: "font 应为 {key, name, type} 且 key 是可选字体" };
+  }
+  if (data.fontScale !== undefined && !FONT_SCALES.includes(Number(data.fontScale))) {
+    return { ok: false, error: "fontScale 应为 " + FONT_SCALES.join(" / ") + " 之一" };
+  }
+  return { ok: true, data: data };
+}
+
+/* ------------------------------------------------------------------ */
+/* 表单生成器（沿用旧 tv-setting 的 FormBuilder 骨架，扩展分组/单选）     */
+/* ------------------------------------------------------------------ */
+
+class FormBuilder {
+  constructor(formContainer) {
+    this.formContainer = formContainer;
+    this.sections = [];
+    this.currentSection = null;
+    this.preserved = {}; // 导入的未知 v3 字段，导出时原样带回
+    this.onChange = null; // 表单任意变化时回调（刷新输出预览）
+    this._toastTimer = null;
+  }
+
+  showToast(message, type) {
+    let toast = document.querySelector(".toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "toast";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.toggle("toast-error", type === "error");
+    toast.classList.add("toast-visible");
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => toast.classList.remove("toast-visible"), 3200);
+  }
+
+  _notifyChange() {
+    if (typeof this.onChange === "function") this.onChange();
+  }
+
+  /** 新增一个分组，后续 add*Field 都归入该分组。 */
+  addSection(title, description) {
+    this.currentSection = { title: title, description: description || "", fields: [] };
+    this.sections.push(this.currentSection);
+    return this;
+  }
+
+  _addField(field) {
+    if (!this.currentSection) this.addSection("");
+    this.currentSection.fields.push(field);
+    return this;
+  }
+
+  /** 可拖拽排序的字符串数组字段（如 subscriptions）。 */
+  addSortableArrayField(id, label, description, itemPlaceholder) {
+    return this._addField({
+      type: "sortable-array",
+      id: id,
+      label: label,
+      description: description || "",
+      itemPlaceholder: itemPlaceholder || "",
+    });
+  }
+
+  /**
+   * 分段单选字段。options: [{value, label, description?}]，
+   * 每项都是具体值，defaultValue 为项目约定默认值。
+   */
+  addRadioField(id, label, description, options, defaultValue) {
+    return this._addField({
+      type: "radio",
+      id: id,
+      label: label,
+      description: description || "",
+      options: options || [],
+      defaultValue: defaultValue,
+    });
+  }
+
+  render() {
+    this.formContainer.innerHTML = "";
+    this.sections.forEach((section) => {
+      const sectionElement = document.createElement("section");
+      sectionElement.className = "form-section";
+      if (section.title) {
+        const title = document.createElement("h2");
+        title.className = "section-title";
+        title.textContent = section.title;
+        sectionElement.appendChild(title);
+      }
+      if (section.description) {
+        const desc = document.createElement("p");
+        desc.className = "section-description";
+        desc.textContent = section.description;
+        sectionElement.appendChild(desc);
+      }
+      section.fields.forEach((field) => sectionElement.appendChild(this._renderField(field)));
+      this.formContainer.appendChild(sectionElement);
+    });
+    this.formContainer.addEventListener("input", () => this._notifyChange());
+    this.formContainer.addEventListener("change", () => this._notifyChange());
+  }
+
+  _renderField(field) {
+    const fieldElement = document.createElement("div");
+    fieldElement.className = "form-field " + field.type + "-field";
+
+    const labelElement = document.createElement("span");
+    labelElement.className = "field-label";
+    labelElement.textContent = field.label;
+    fieldElement.appendChild(labelElement);
+
+    if (field.description) {
+      const descriptionElement = document.createElement("div");
+      descriptionElement.className = "description";
+      descriptionElement.textContent = field.description;
+      fieldElement.appendChild(descriptionElement);
+    }
+
+    if (field.type === "sortable-array") this._renderSortableArrayField(fieldElement, field);
+    else if (field.type === "radio") this._renderRadioField(fieldElement, field);
+    return fieldElement;
+  }
+
+  /* ---------------- 分段单选 ---------------- */
+
+  _renderRadioField(container, field) {
+    const group = document.createElement("div");
+    group.className = "segmented";
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-label", field.label);
+
+    const optionDesc = document.createElement("div");
+    optionDesc.className = "option-description";
+
+    const syncDesc = () => {
+      const checked = group.querySelector('input[name="' + field.id + '"]:checked');
+      const option = field.options.find((opt) => opt.value === (checked ? checked.value : ""));
+      optionDesc.textContent = option && option.description ? option.description : "";
+      optionDesc.hidden = !optionDesc.textContent;
+    };
+
+    field.options.forEach((option) => {
+      const label = document.createElement("label");
+      label.className = "segmented-option";
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = field.id;
+      input.value = option.value;
+      input.checked = option.value === field.defaultValue;
+      input.addEventListener("change", syncDesc);
+      const text = document.createElement("span");
+      if (option.color) {
+        const dot = document.createElement("i");
+        dot.className = "color-dot";
+        dot.style.background = option.color;
+        text.appendChild(dot);
+      }
+      text.appendChild(document.createTextNode(option.label));
+      label.appendChild(input);
+      label.appendChild(text);
+      group.appendChild(label);
+    });
+
+    container.appendChild(group);
+    container.appendChild(optionDesc);
+    syncDesc();
+  }
+
+  _getRadioValue(id) {
+    const checked = this.formContainer.querySelector('input[name="' + id + '"]:checked');
+    return checked ? checked.value : "";
+  }
+
+  _setRadioValue(id, value) {
+    const inputs = this.formContainer.querySelectorAll('input[name="' + id + '"]');
+    let matched = false;
+    inputs.forEach((input) => {
+      input.checked = input.value === value;
+      if (input.checked) matched = true;
+    });
+    if (!matched && inputs.length > 0) inputs[0].checked = true;
+    const first = inputs[0];
+    if (first) first.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  /* ---------------- 可排序数组 ---------------- */
+
+  _renderSortableArrayField(container, field) {
+    const arrayContainer = document.createElement("div");
+    arrayContainer.className = "sortable-array-container";
+
+    const itemsList = document.createElement("ul");
+    itemsList.className = "sortable-items-list";
+    itemsList.id = field.id;
+    itemsList.appendChild(this._createSortableItem(field, ""));
+    arrayContainer.appendChild(itemsList);
+
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "add-item-btn";
+    addButton.textContent = "＋ 添加订阅链接";
+    addButton.addEventListener("click", () => {
+      // 已有空行时先定位到空行，避免堆积空行。
+      const emptyInput = Array.from(itemsList.querySelectorAll(".sortable-item-input")).find(
+        (input) => input.value.trim() === ""
+      );
+      if (emptyInput) {
+        emptyInput.focus();
+        return;
+      }
+      const item = this._createSortableItem(field, "");
+      itemsList.appendChild(item);
+      item.querySelector(".sortable-item-input").focus();
+      this._notifyChange();
+    });
+    arrayContainer.appendChild(addButton);
+    container.appendChild(arrayContainer);
+    this._initSortable(itemsList);
+  }
+
+  _createSortableItem(field, value) {
+    const item = document.createElement("li");
+    item.className = "sortable-item";
+
+    const dragHandle = document.createElement("span");
+    dragHandle.className = "drag-handle";
+    dragHandle.textContent = "⠿";
+    dragHandle.title = "拖动排序";
+    dragHandle.setAttribute("aria-hidden", "true");
+    // 仅从手柄发起拖拽，输入框内可正常选字/粘贴。
+    dragHandle.addEventListener("pointerdown", () => {
+      item.draggable = true;
+      const release = () => {
+        if (!item.classList.contains("dragging")) item.draggable = false;
+        document.removeEventListener("pointerup", release);
+      };
+      document.addEventListener("pointerup", release);
+    });
+
+    const input = document.createElement("input");
+    input.type = "url";
+    input.className = "sortable-item-input";
+    input.placeholder = field.itemPlaceholder || "";
+    input.value = value || "";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.setAttribute("aria-label", field.label);
+    input.addEventListener("blur", () => {
+      input.classList.toggle("invalid", !!validateSubscriptionUrl(input.value));
+    });
+    input.addEventListener("input", () => input.classList.remove("invalid"));
+
+    const makeMoveBtn = (text, title, offset) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "row-btn";
+      btn.textContent = text;
+      btn.title = title;
+      btn.setAttribute("aria-label", title);
+      btn.addEventListener("click", () => {
+        const sibling = offset < 0 ? item.previousElementSibling : item.nextElementSibling;
+        if (!sibling) return;
+        if (offset < 0) item.parentNode.insertBefore(item, sibling);
+        else item.parentNode.insertBefore(sibling, item);
+        btn.focus();
+        this._notifyChange();
+      });
+      return btn;
+    };
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "row-btn delete-item-btn";
+    deleteBtn.textContent = "×";
+    deleteBtn.title = "删除此行";
+    deleteBtn.setAttribute("aria-label", "删除此行");
+    deleteBtn.addEventListener("click", () => {
+      if (item.parentNode.children.length <= 1) {
+        input.value = ""; // 至少保留一行
+        input.classList.remove("invalid");
+      } else {
+        item.parentNode.removeChild(item);
+      }
+      this._notifyChange();
+    });
+
+    item.addEventListener("dragstart", (e) => {
+      item.classList.add("dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", "");
+      }
+    });
+    item.addEventListener("dragend", () => {
+      item.classList.remove("dragging");
+      item.draggable = false;
+      this._notifyChange();
+    });
+
+    item.appendChild(dragHandle);
+    item.appendChild(input);
+    item.appendChild(makeMoveBtn("↑", "上移", -1));
+    item.appendChild(makeMoveBtn("↓", "下移", 1));
+    item.appendChild(deleteBtn);
+    return item;
+  }
+
+  _initSortable(container) {
+    container.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      const draggingItem = container.querySelector(".dragging");
+      if (!draggingItem) return;
+      const afterElement = Array.from(
+        container.querySelectorAll(".sortable-item:not(.dragging)")
+      ).reduce(
+        (closest, child) => {
+          const box = child.getBoundingClientRect();
+          const offset = e.clientY - box.top - box.height / 2;
+          return offset < 0 && offset > closest.offset
+            ? { offset: offset, element: child }
+            : closest;
+        },
+        { offset: Number.NEGATIVE_INFINITY }
+      ).element;
+      if (afterElement) container.insertBefore(draggingItem, afterElement);
+      else container.appendChild(draggingItem);
+    });
+    container.addEventListener("drop", (e) => e.preventDefault());
+  }
+
+  _getSortableValues(id) {
+    const container = document.getElementById(id);
+    if (!container) return [];
+    return Array.from(container.querySelectorAll(".sortable-item-input")).map(
+      (input) => input.value
+    );
+  }
+
+  _setSortableValues(field, values) {
+    const container = document.getElementById(field.id);
+    if (!container) return;
+    container.innerHTML = "";
+    const list = Array.isArray(values) && values.length > 0 ? values : [""];
+    list.forEach((value) => container.appendChild(this._createSortableItem(field, value)));
+  }
+
+  /* ---------------- 数据进出 ---------------- */
+
+  /** 读取当前表单状态（未做 URL 校验）。 */
+  getState() {
+    return {
+      subscriptions: this._getSortableValues("subscriptions"),
+      dataProxy: this._getRadioValue("dataProxy"),
+      themeColor: this._getRadioValue("themeColor"),
+      font: this._getRadioValue("font"),
+      fontScale: this._getRadioValue("fontScale"),
+      preserved: this.preserved,
+    };
+  }
+
+  /** 组装输出配置，dtaId 刷新为当前毫秒时间戳。 */
+  getData() {
+    return buildConfig(this.getState(), Date.now());
+  }
+
+  /** 导出前校验；返回错误文案或 null，并标记/定位首个无效输入框。 */
+  validate() {
+    const container = document.getElementById("subscriptions");
+    if (!container) return null;
+    for (const input of container.querySelectorAll(".sortable-item-input")) {
+      const error = validateSubscriptionUrl(input.value);
+      input.classList.toggle("invalid", !!error);
+      if (error) {
+        input.focus();
+        return error;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 用导入数据回填表单（调用前须已通过 parseConfigText 校验）。
+   * 缺失字段按默认值回填；未知字段保留待导出带回。
+   */
+  initializeWithData(data) {
+    this.preserved = {};
+    Object.keys(data).forEach((key) => {
+      if (!KNOWN_FIELDS.includes(key)) {
+        this.preserved[key] = JSON.parse(JSON.stringify(data[key]));
+      }
+    });
+
+    this.sections.forEach((section) =>
+      section.fields.forEach((field) => {
+        if (field.type === "sortable-array") {
+          this._setSortableValues(field, data[field.id]);
+        } else if (field.type === "radio") {
+          // font 导出为对象、fontScale 为数字，回填单选时取 key / 转字符串。
+          let value = data[field.id];
+          if (field.id === "font") value = value && value.key;
+          if (field.id === "fontScale" && value !== undefined) value = String(Number(value).toFixed(1));
+          this._setRadioValue(field.id, value === undefined || value === null ? field.defaultValue : value);
+        }
+      })
+    );
+    this._notifyChange();
+    return Object.keys(this.preserved).length;
+  }
+
+  /** 清空重置：订阅留一空行，各单选回默认值，丢弃保留字段。 */
+  reset() {
+    this.initializeWithData({ version: CONFIG_VERSION });
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 数据工具：下载 / 复制 / 读剪贴板                                     */
+/* ------------------------------------------------------------------ */
+
+class DataUtils {
+  static downloadJSON(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename || "form_data.json";
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }, 100);
+  }
+
+  static async copyJSONToClipboard(data) {
+    const text = JSON.stringify(data, null, 2);
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // 非安全上下文等场景下 Clipboard API 不可用，走传统兜底。
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+  }
+
+  /** 读取剪贴板文本；失败（无权限等）抛错，由调用方走粘贴兜底。 */
+  static async readClipboardText() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      throw new Error("当前环境不支持读取剪贴板");
+    }
+    return navigator.clipboard.readText();
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 页面初始化                                                           */
+/* ------------------------------------------------------------------ */
+
+function initPage() {
+  const formBuilder = new FormBuilder(document.getElementById("formFields"));
+
+  formBuilder
+    .addSection("订阅", "")
+    .addSortableArrayField(
+      "subscriptions",
+      "订阅链接",
+      "",
+      "输入订阅链接，如 https://example.com/list.m3u"
+    );
+  formBuilder
+    .addSection("数据代理", "")
+    .addRadioField(
+      "dataProxy",
+      "数据代理",
+      "",
+      [
+        { value: "auto", label: "自动" },
+        { value: "off", label: "关" },
+      ],
+      DEFAULTS.dataProxy
+    )
+    .addSection("外观", "")
+    .addRadioField(
+      "themeColor",
+      "主题色",
+      "",
+      THEME_COLORS.map((c) => ({ value: c.id, label: c.name, color: c.color })),
+      DEFAULTS.themeColor
+    )
+    .addRadioField(
+      "font",
+      "字体",
+      "",
+      FONTS.map((f) => ({ value: f.key, label: f.name })),
+      DEFAULTS.font
+    )
+    .addRadioField(
+      "fontScale",
+      "字号",
+      "",
+      FONT_SCALES.map((v) => ({ value: v.toFixed(1), label: v.toFixed(1) })),
+      DEFAULTS.fontScale.toFixed(1)
+    );
+
+  formBuilder.render();
+
+  const preview = document.getElementById("jsonPreview");
+  const refreshPreview = () => {
+    preview.textContent = JSON.stringify(formBuilder.getData(), null, 2);
+  };
+  formBuilder.onChange = refreshPreview;
+  refreshPreview();
+
+  const exportConfig = () => {
+    const error = formBuilder.validate();
+    if (error) {
+      formBuilder.showToast(error, "error");
+      return null;
+    }
+    return formBuilder.getData(); // dtaId 在此刷新
+  };
+
+  document.getElementById("downloadBtn").addEventListener("click", () => {
+    const data = exportConfig();
+    if (!data) return;
+    DataUtils.downloadJSON(data, "form_data.json");
+    refreshPreview();
+    formBuilder.showToast("已下载 form_data.json");
+  });
+
+  document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+    const data = exportConfig();
+    if (!data) return;
+    const success = await DataUtils.copyJSONToClipboard(data);
+    refreshPreview();
+    formBuilder.showToast(
+      success ? "JSON 已复制到剪贴板" : "复制到剪贴板失败",
+      success ? "success" : "error"
+    );
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    formBuilder.reset();
+    formBuilder.showToast("已清空重置");
+  });
+
+  /* 导入：剪贴板优先，读取失败时弹粘贴框兜底。只认 version: 3。 */
+  const pasteModal = document.getElementById("pasteModal");
+  const pasteTextarea = document.getElementById("pasteTextarea");
+
+  const importFromText = (text) => {
+    const result = parseConfigText(text);
+    if (!result.ok) {
+      formBuilder.showToast(result.error, "error");
+      return false;
+    }
+    const preservedCount = formBuilder.initializeWithData(result.data);
+    formBuilder.showToast(
+      preservedCount > 0
+        ? "已导入 v3 配置（另有 " + preservedCount + " 个本页暂无控件的字段，导出时将原样保留）"
+        : "已导入 v3 配置"
+    );
+    return true;
+  };
+
+  document.getElementById("initFromClipboardBtn").addEventListener("click", async () => {
+    try {
+      const text = await DataUtils.readClipboardText();
+      if (!text || !text.trim()) {
+        formBuilder.showToast("剪贴板为空，没有可导入的配置", "error");
+        return;
+      }
+      importFromText(text);
+    } catch (e) {
+      pasteTextarea.value = "";
+      pasteModal.hidden = false;
+      pasteTextarea.focus();
+    }
+  });
+
+  document.getElementById("pasteCancelBtn").addEventListener("click", () => {
+    pasteModal.hidden = true;
+  });
+  document.getElementById("pasteConfirmBtn").addEventListener("click", () => {
+    if (importFromText(pasteTextarea.value)) pasteModal.hidden = true;
+  });
+  pasteModal.addEventListener("click", (e) => {
+    if (e.target === pasteModal) pasteModal.hidden = true;
+  });
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", initPage);
+}
+
+// Node 下导出纯逻辑便于本地验证；浏览器中无 module，自动跳过。
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    CONFIG_VERSION, KNOWN_FIELDS, THEME_COLORS, FONTS, FONT_SCALES, DEFAULTS,
+    validateSubscriptionUrl, buildConfig, parseConfigText,
+  };
+}
+    </script>
+</body>
+</html>
